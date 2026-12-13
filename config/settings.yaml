@@ -1,0 +1,224 @@
+# Clip Automation Configuration
+
+# Source Platforms
+sources:
+  twitch:
+    enabled: true
+    client_id: "tmuujslu23byaxztgtnwl5yq9wp3xj"
+    client_secret: "39vk8f9jq6uuqlsg4h87f6bfq0aw6f"
+    # Streamers to monitor (login names)
+    streamers:
+      - "xqc"
+      - "kai_cenat"
+      - "pokimane"
+      - "ishowspeed"
+    # Only process VODs from last N hours
+    lookback_hours: 168
+    # Minimum viewers for a stream to be considered
+    min_viewers: 1000
+    # Download quality: SOURCE, HD_1080P, HD_720P, SD_480P
+    download_quality: "HD_720P"
+
+  youtube:
+    enabled: false
+    api_key: "AIzaSyCEc8qdaGHkNj2cWfCDehZiapDNo3DF8-8"
+    # Channel IDs or handles to monitor
+    channels:
+      - "UCX6OQ3DkcsbYNE6H8uQQuVA"  # MrBeast
+      - "UC-lHJZR3Gqxm24_Vd_AJ5Yw"  # PewDiePie
+    lookback_hours: 48
+    min_views: 10000
+
+  kick:
+    enabled: false
+    # Kick doesn't have official public API yet
+    # Using unofficial endpoints (may break)
+    streamers:
+      - "adam22"
+      - "trainwreckstv"
+    lookback_hours: 24
+
+# Clip Selection Engine
+selection:
+  # Engagement detection methods
+  methods:
+    chat_peaks: true        # Twitch chat message rate spikes
+    viewer_spikes: true     # Concurrent viewer count spikes
+    keywords: true          # Trigger words in chat/transcript
+    sentiment_shifts: true  # Emotional moments (laughter, hype, rage)
+
+  # Keywords that indicate clip-worthy moments
+  trigger_keywords:
+    - "clip it"
+    - "insane"
+    - "crazy"
+    - "unbelievable"
+    - "no way"
+    - "omg"
+    - "wtf"
+    - "holy"
+    - "insane play"
+    - "world record"
+    - "first try"
+    - "clutch"
+    - "fail"
+    - "funny"
+    - "lol"
+    - "lmao"
+
+  # Clip constraints
+  min_duration_seconds: 15
+  max_duration_seconds: 60
+  target_duration_seconds: 30
+  # Buffer around detected peak (seconds)
+  pre_buffer_seconds: 5
+  post_buffer_seconds: 5
+  # Minimum engagement score to create clip
+  min_engagement_score: 0.7
+  # Max clips per source video
+  max_clips_per_video: 5
+  # Cooldown between clips from same streamer (hours)
+  streamer_cooldown_hours: 4
+
+# Video Processing
+processing:
+  # Output format for all platforms
+  output:
+    codec: "libx264"
+    preset: "fast"
+    crf: 22
+    # Vertical format (9:16) for Shorts/Reels/TikTok
+    width: 1080
+    height: 1920
+    fps: 30
+    # Audio
+    audio_codec: "aac"
+    audio_bitrate: "128k"
+
+  # Branding overlay
+  branding:
+    enabled: true
+    # Watermark/logo path (relative to project root)
+    watermark_path: "assets/watermark.png"
+    watermark_position: "bottom-right"
+    watermark_opacity: 0.8
+    watermark_scale: 0.15
+    # Add streamer name overlay
+    show_streamer_name: true
+    streamer_name_position: "top-center"
+    streamer_name_font_size: 48
+    streamer_name_color: "white"
+    streamer_name_bg_color: "black@0.5"
+    # Add platform logo (TikTok/IG/YT)
+    show_platform_logo: true
+
+  # Captions/subtitles
+  captions:
+    enabled: true
+    # Use whisper for transcription
+    model: "base"  # tiny, base, small, medium, large
+    language: "en"
+    # Style
+    font_size: 42
+    font_color: "white"
+    outline_color: "black"
+    outline_width: 2
+    position: "bottom-center"
+    max_chars_per_line: 32
+
+# Destination Platforms
+destinations:
+  tiktok:
+    enabled: true
+    # TikTok requires: client_key, client_secret, access_token
+    # Get from: https://developers.tiktok.com/
+    client_key: "${TIKTOK_CLIENT_KEY}"
+    client_secret: "${TIKTOK_CLIENT_SECRET}"
+    access_token: "${TIKTOK_ACCESS_TOKEN}"
+    # Posting schedule (cron format, UTC)
+    schedule: "0 12 * * *"  # Daily at 12:00 UTC
+    # Hashtags to append
+    hashtags:
+      - "#gaming"
+      - "#streamer"
+      - "#clips"
+      - "#fyp"
+      - "#viral"
+    # Privacy settings
+    privacy_level: "PUBLIC"  # PUBLIC, FRIENDS, PRIVATE
+    allow_comments: true
+    allow_duet: true
+    allow_stitch: true
+
+  instagram:
+    enabled: true
+    # Meta Graph API credentials
+    # Get from: https://developers.facebook.com/
+    app_id: "${INSTAGRAM_APP_ID}"
+    app_secret: "${INSTAGRAM_APP_SECRET}"
+    access_token: "${INSTAGRAM_ACCESS_TOKEN}"
+    instagram_account_id: "${INSTAGRAM_ACCOUNT_ID}"
+    schedule: "0 14 * * *"  # Daily at 14:00 UTC
+    hashtags:
+      - "#gamingclips"
+      - "#streamer"
+      - "#reels"
+      - "#viral"
+      - "#gaming"
+    # Caption template (use {title}, {streamer}, {game})
+    caption_template: "🎮 {streamer} just pulled off this insane moment in {game}! {title} #gaming #streamer #reels"
+
+  youtube_shorts:
+    enabled: true
+    # YouTube Data API v3
+    # Get from: https://console.cloud.google.com/
+    api_key: "${YOUTUBE_API_KEY}"
+    client_id: "${YOUTUBE_CLIENT_ID}"
+    client_secret: "${YOUTUBE_CLIENT_SECRET}"
+    refresh_token: "${YOUTUBE_REFRESH_TOKEN}"
+    schedule: "0 16 * * *"  # Daily at 16:00 UTC
+    hashtags:
+      - "#shorts"
+      - "#gaming"
+      - "#streamer"
+      - "#clips"
+    # Title template
+    title_template: "{streamer}: {title} #shorts"
+    # Privacy: public, unlisted, private
+    privacy_status: "public"
+    # Category ID (20 = Gaming)
+    category_id: "20"
+
+# Scheduler
+scheduler:
+  # How often to check for new content (minutes)
+  check_interval_minutes: 30
+  # Max concurrent processing jobs
+  max_concurrent_jobs: 2
+  # Retry failed jobs after (minutes)
+  retry_delay_minutes: 60
+  # Max retries per job
+  max_retries: 3
+
+# Storage
+storage:
+  # Database (SQLite by default, can use PostgreSQL)
+  database_url: "sqlite:///data/clip_automation.db"
+  # Local storage for downloaded/processed videos
+  local_storage_path: "data/videos"
+  # Keep processed files for N days
+  retention_days: 7
+  # Cloud storage (optional - for backup/CDN)
+  # s3:
+  #   bucket: "my-clips-bucket"
+  #   region: "us-east-1"
+  #   access_key: "${AWS_ACCESS_KEY}"
+  #   secret_key: "${AWS_SECRET_KEY}"
+
+# Logging
+logging:
+  level: "INFO"
+  format: "json"
+  file: "logs/clip_automation.log"
+  max_size_mb: 100
+  backup_count: 5
